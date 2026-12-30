@@ -25,6 +25,7 @@ run('shot:home.png,right,confirm,shot:details.png,back,settings,shot:appearance.
 run('settings,tab,tab,tab,shot:room.png');
 const englishLocaleData=path.join(directory,'english-locale-data');fs.mkdirSync(englishLocaleData);
 fs.copyFileSync(path.join(data,'settings.ini'),path.join(englishLocaleData,'settings.ini'));
+run('settings,shot:english-appearance-layout.png',englishLocaleData);
 run('shot:english-home.png,settings,down,down,down,down,down,shot:english-appearance-language.png,back,settings,tab,tab,tab,shot:english-room.png',englishLocaleData);
 const swedishData=path.join(directory,'swedish-data');fs.mkdirSync(swedishData);
 fs.copyFileSync(path.join(data,'settings.ini'),path.join(swedishData,'settings.ini'));
@@ -39,6 +40,13 @@ const digest=name=>crypto.createHash('sha256').update(fs.readFileSync(path.join(
 assert.notEqual(digest('english-home.png'),digest('swedish-home.png'),'matching Home screens visibly render Swedish labels');
 assert.notEqual(digest('english-appearance-language.png'),digest('swedish-appearance.png'),'matching Appearance states visibly render the Swedish language label');
 assert.notEqual(digest('swedish-appearance-layout.png'),digest('swedish-appearance.png'),'the Swedish Appearance page renders the full controls layout');
+const appearanceRegion=require('./png-regions');
+for(const [heading,y] of [['Layout',414],['Grid look',489],['isShelf logo',564],['Missing emulator artwork',639],['Motion',714],['Language',789]]){
+  const area=[228,y+4,470,27];
+  const english=appearanceRegion(path.join(captures,'english-appearance-layout.png'),...area);
+  const swedish=appearanceRegion(path.join(captures,'swedish-appearance-layout.png'),...area);
+  assert.ok(!english.equals(swedish),heading+' renders differently in the matching Swedish settings row');
+}
 assert.notEqual(digest('english-room.png'),digest('swedish-room.png'),'matching Play room screens visibly render Swedish labels');
 const englishCloseData=path.join(directory,'english-close-data');fs.mkdirSync(englishCloseData);
 fs.copyFileSync(path.join(data,'settings.ini'),path.join(englishCloseData,'settings.ini'));
